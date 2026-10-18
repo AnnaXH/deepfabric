@@ -84,3 +84,18 @@ def test_agent_sources_validate_snapshot_and_report(tmp_path, stage):
     )
     with pytest.raises(ValueError, match="Unknown or unavailable"):
         GenerationPromptTemplates.model_validate({stage: "{{ typo }}"})
+
+
+def test_bulk_agent_verbalized_instructions_follow_seed_template(make_engine):
+    engine = make_engine(
+        custom_tools=[TOOL],
+        topic_sample_mode="bulk",
+        sampling="verbalized",
+        prompt_templates={"seed": "CUSTOM {{ topic_path }}"},
+    )
+    prompt = engine._build_bulk_agent_question_prompt(
+        ["Root", "Child"], 0, num_items=3, request_instruction="Generate three questions"
+    )
+    assert prompt.startswith("CUSTOM ")
+    assert "METHOD -- Verbalized Sampling" in prompt
+    assert "choose 3 distinct questions" in prompt

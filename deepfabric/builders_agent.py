@@ -11,6 +11,7 @@ from .constants import DEFAULT_SAMPLE_RETRIES
 from .exceptions import DataSetGeneratorError
 from .progress import ProgressReporter
 from .prompt_templates import default_template, render_template
+from .prompts import VerbalizedSamplingPromptBuilder
 from .schemas import (
     AgentContext,
     AgentStep,
@@ -313,9 +314,13 @@ Example format: "Can you tell me the weather in Paris tomorrow and suggest what 
         Returns:
             User message (typed ChatMessage)
         """
+        prompt = self.build_user_question_prompt(topic_prompt)
+        if self.config.sampling == "verbalized":
+            prompt += VerbalizedSamplingPromptBuilder.user_question_instructions()
+
         # Always use non-streaming for reliable structured output
         response = await self.llm.generate_async(
-            prompt=self.build_user_question_prompt(topic_prompt),
+            prompt=prompt,
             schema=UserQuestion,
             max_tokens=self.config.max_tokens,
             temperature=self.config.temperature,

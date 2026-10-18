@@ -39,6 +39,7 @@ from .constants import (
     DEFAULT_MAX_RETRIES,
     DEFAULT_REQUEST_TIMEOUT,
     DEFAULT_SAMPLE_RETRIES,
+    DEFAULT_SAMPLING_STRATEGY,
     ENGINE_DEFAULT_BATCH_SIZE,
     ENGINE_DEFAULT_NUM_EXAMPLES,
     ENGINE_DEFAULT_TEMPERATURE,
@@ -46,6 +47,7 @@ from .constants import (
     ERROR_DATASET_FILENAME,
     INTERRUPTED_DATASET_FILENAME,
     SEQUENTIAL_PROMPT_WARNING_CHARS,
+    SamplingStrategy,
 )
 from .error_codes import classify_error
 from .exceptions import DataSetGeneratorError, ToolValidationError
@@ -75,6 +77,7 @@ from .prompts import (
     SEQUENTIAL_SAMPLE_PROMPT,
     STRUCTURED_COT_PROMPT,
     AgentPromptBuilder,
+    VerbalizedSamplingPromptBuilder,
 )
 from .run_report import generation_scope, record_event
 from .sampling import STEP_TOPIC_ID, resolve_target, topic_plan
@@ -247,6 +250,13 @@ class DataSetGeneratorConfig(TopicSamplingConfig):
         ge=1,
         le=10,
         description="Maximum ReAct reasoning steps per sample before forcing conclusion",
+    )
+    sampling: SamplingStrategy = Field(
+        default=DEFAULT_SAMPLING_STRATEGY,
+        description=(
+            "Sample generation sampling strategy: 'direct' (default) asks for the result directly; 'verbalized' uses "
+            "Verbalized Sampling (arXiv:2510.01171) to reduce mode collapse and repetition"
+        ),
     )
 
     # MCP/Mock tool integration - load tools from HTTP endpoint instead of code
@@ -1180,7 +1190,10 @@ class DataSetGenerator:
         prompt = SingleTurnAgentBuilder.build_user_question_prompt(
             prompt, num_items=num_items, collection=True, collection_request=request_instruction
         )
-        return self._apply_prompt_override("seed", prompt, path, num_examples, **values)
+        prompt = self._apply_prompt_override("seed", prompt, path, num_examples, **values)
+        if self.config.sampling == "verbalized":
+            prompt += VerbalizedSamplingPromptBuilder.user_question_instructions(num_items)
+        return prompt
 
     def _emit_retry(
         self,
