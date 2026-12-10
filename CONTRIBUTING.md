@@ -4,7 +4,7 @@ Thank you for considering contributing to [deepfabric](https://github.com/nolabs
 
 When contributing, please first discuss the change you wish to make via [issue](https://github.com/nolabs-ai/deepfabric/issues), [email](mailto:hello@alwaysfurther.ai), or any other method with the owners of this repository before making a change.
 
-Note that we have a [Code of Conduct](./CODE_OF_CONDUCT.md), please follow it in all your interactions with the project.
+Note that we have a [Code of Conduct](CODE_OF_CONDUCT.md), please follow it in all your interactions with the project.
 
 ## Setup
 
@@ -264,3 +264,8 @@ mkdocs build
 uv run mkdocs build
 ```
 </details>
+
+## Release maintenance
+
+See [Preparing a release](RELEASING.md) for draft
+preparation and changelog backfill.
