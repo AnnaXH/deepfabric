@@ -76,6 +76,38 @@ python tools/migrate_checkpoint.py \
 - Checkpoints are retained when a completed run has failed samples, allowing those slots to be retried after completion without regenerating successful samples.
 - Fixed resume discovery to use the configured checkpoint directory. Checkpoint choices occur before generating or saving topics.
 - Fixed custom-schema generation ignoring the configured temperature, including zero, on initial attempts and retries.
+## [0.0.0-release-test.1] - 2026-12-13
+
+### Added
+
+- Test entry for curated release notes.
+
+### Changed
+
+- Test migration command:
+
+```sh
+echo "migration example"
+```
+
+## [0.0.0-release-test.2] - 2026-99-99
+
+### Added
+
+- Test entry with an invalid date.
+
+## [0.0.0-release-test.4] - 2026-12-13
+
+### Added
+
+- First entry for the duplicate-version test.
+
+## [0.0.0-release-test.4] - 2026-12-13
+
+### Fixed
+
+- Second entry for the duplicate-version test.
+
 ## v4.13.0 and earlier
 
 Changelogs for [v4.13.0](https://github.com/nolabs-ai/deepfabric/releases/tag/v4.13.0)
